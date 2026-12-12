@@ -40,7 +40,7 @@ def _load_patched_host_mini_swe(tmp_dir: Path):
             lines_a[cur_a - 1] = raw[1:]
             cur_a += 1
 
-    # Fill the unpatched lines outside the 8 hunks with minimal valid Python stubs matching upstream structure
+    # Fill the lines outside the patch hunks with minimal valid Python stubs matching upstream structure
     for idx in range(len(lines_a)):
         if not lines_a[idx]:
             lines_a[idx] = f"# filler line {idx + 1}\n"
