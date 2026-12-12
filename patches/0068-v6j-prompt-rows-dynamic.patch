@@ -24,15 +24,6 @@ index bfe87c8..cf2c6f1 100644
  /// A prompt launch's blocks of prompt_pairs slots: a slot a (row, head); V2's global launches (`strips`) pad rows to
  /// 8-row strips.
  fn promptBlocks(r: Rows, strips: bool) u32 {
-@@ -650,7 +656,7 @@ fn kv8Expand(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, kv: Cache) !?
- const S_check = struct {
-     var on: bool = true;
- };
--const prompt_rows_max = 4096;
-+const prompt_rows_max = 8192;
- 
- /// One stream's rows from which a sliding call takes tf_ink2_attn_slide (prompt passes).
- pub const slide_rows = 64;
 diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
 index 6e084aa..b7d789a 100644
 --- a/zig/src/families/inkling2/mini_backend.zig
@@ -56,8 +47,9 @@ index 0a17d15..1a7af67 100644
  const DeviceBuffer = cuda.DeviceBuffer;
  
 -/// Prompt rows a forward takes at most: one stream's chunk.
+-pub const prompt_rows = 8192;
 +/// Default prompt rows a forward takes at most: one stream's chunk (runtime override: TF_INKLING2_PROMPT_ROWS).
- pub const prompt_rows = 4096;
++pub const prompt_rows = 4096;
 +/// Upper bound for runtime prompt chunks (`TF_INKLING2_PROMPT_ROWS`, e.g. 6144 on 32 GB, 8192 on 96 GB).
 +pub const max_prompt_rows = 8192;
 +
