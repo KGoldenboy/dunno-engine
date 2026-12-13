@@ -161,9 +161,10 @@ Stock `mini-swe-agent 2.4.6` with **authoritative fresh-sandbox `PatchReplayAgen
 
 All `HARD-51` results below use stock `mini-swe-agent 2.4.6` with **authoritative fresh-sandbox `PatchReplayAgent`** re-grading (zero in-place contamination, zero hidden-test leakage). Our winning default (**DUNNO Minimal `max`, `210K`**) sets `step_limit=0`, `reasoning_effort=max`, `0069` `ANSWER_TEMP` OFF (uniform `T=1.0`), `PROXY_MINIMAL_MODE=1`, and `CONTEXT_COMPACT_TOKEN_LIMIT=210000`:
 
-| Stack | Hardware | Weights | Effort | Fresh-Sandbox Score | Live Decode / Telemetry & Harness Disclosure |
+| Stack | Hardware | Weights | Effort | Fresh-Sandbox Score (`Raw K=1`) | Live Decode / Telemetry & Harness Disclosure |
 |---|---|---|---|---:|---|
-| **DUNNO Minimal (`max`, `210K`)** *(DUNNO Engine `1.0.2` Default)* | **1× RTX PRO 6000 (96 GB) / SM120** | **`Inkling-2-Mini-Derisked`** | **`max`** | **`39 / 51 (76.47%)`** | **`39 / 49 (79.59%)`** solvable\*; **`14 / 15 (93.3%)`** Stratified-15; **`51 / 51` shared=fresh parity**; **`0` infra fails**; **`96.14%` KV hit**. *Disclosure:* Run with `command_timeout=300s` (Disclosed Track-2 default; pass `COMMAND_TIMEOUT=60` for strict Track-1 stock parity) + `210K` watermark-quantized stale-reasoning compaction (`msgs[0]` & `msgs[first_user_idx]` preserved) vs. Sonnet 5.5 stock `60s` (`36/51`). |
+| **DUNNO Engine `v1.0.2` (`B_ring`, `max`, `210K`, `v1.0.2` harness)** *(Default)* | **1× RTX 5090 (32 GB)** | **`Inkling-2-Mini-Derisked`** | **`max`** | **`41 / 51 (80.39%)`** | `95%` Wilson CI `[67.54%, 88.98%]`; **`+5` (`+9.80 pp`) vs Sonnet 5.5**, **`+2` (`+3.92 pp`) vs `v1.0.0`** (`5W/3L`, McNemar `p=0.7266`); **`51/51` `shared == fresh` strict parity** (`--strict-parity` rc=0, `0` exceptions, `0` retries); **`51/51` `Submitted` (`0` `TimeExceeded`)**; **`5h 52m 00s`** total (**`2.42×` faster** vs `v1.0.0`); **`97.30%` KV hit**; **`-60%` compactions (`36` vs `90`)**; **`470` silent pipe fails unmasked**; **`0 B` SSD writes**. *Disclosure:* `COMMAND_TIMEOUT=300` (Disclosed Track-2 default matching `v1.0.0`; Scale stock `60s` clean run tracked separately), `n=4`, `0` fine-tuning / `0` LoRA / `0` benchmaxing (see §4A). |
+| **DUNNO Minimal (`v1.0.0`, Config `A`, `max`, `210K`)** *(Prior Baseline)* | **1× RTX PRO 6000 (96 GB) / SM120** | **`Inkling-2-Mini-Derisked`** | **`max`** | **`39 / 51 (76.47%)`** | `95%` Wilson CI `[63.24%, 86.00%]`; **`14 / 15 (93.3%)`** Stratified-15; **`51 / 51` shared=fresh parity**; **`0` infra fails**; `44` `Submitted` / `7` `TimeExceeded`; `14h 12m 02s` total (`n=3`); **`96.14%` KV hit**; `90` compactions. *Disclosure:* `COMMAND_TIMEOUT=300` (Disclosed Track-2 default; pass `COMMAND_TIMEOUT=60` for strict Track-1 stock parity) + `210K` watermark-quantized stale-reasoning compaction vs. Sonnet 5.5 stock `60s` (`36/51`). |
 | Historical Shared-KV (`0057` + clamp) | 1× RTX 5090 (32 GB) | `Inkling-2-Mini-Derisked` | `max` | **`37 / 51 (72.55%)`** | `194 tok/s` med decode, `0.250s` med TTFT, `98.81%` KV hit (`step_limit=120`) |
 | Historical SM120 Pre-0079 (`0078`) | 1× RTX 5090 (32 GB) | `Inkling-2-Mini-Derisked` | `max` | **`36 / 51 (70.59%)`** | **`263.5 tok/s`** med decode (`+35.8%`; Batch 2 `272.7 tok/s`), **`0.192s`** med TTFT, `97.6%` token-weighted KV hit, `0` `GraphNotPermitted`, `0` errors |
 | DUNNO Consensus (`0079`, `auto`) | 1× RTX 5090 + RTX PRO 6000 | `Inkling-2-Mini-Derisked` | `auto` | **`36 / 51 (70.59%)`** | Ties Sonnet 5.5 `xhigh`; `0` arbiters |
@@ -171,9 +172,51 @@ All `HARD-51` results below use stock `mini-swe-agent 2.4.6` with **authoritativ
 | Upstream Stock TensorFold `v3.5` | 1× RTX PRO 6000 (96 GB) | `Inkling-2-Mini` (base) | `max` | `34 / 51 (66.67%)` | `3` timeouts, `2` `BadRequestError` |
 | **DUNNO Direct (`auto`, ZERO proxy)** | **1× RTX 5090 (26) + 1× RTX PRO 6000 (25)** | **`Inkling-2-Mini-Derisked`** | **`auto`** | **`35 / 51 (68.63%)`** | **`1.008` calls/req** (`4,943` passthrough, `0` arbiters/compactions), **`51/51` shared=fresh parity**, **`0` infra exceptions**; **`854.3s` med trial wall**. 5090 half: **`20/26 (76.92%)`** (`272.3 tok/s` med decode, `209 ms` TTFT, `98.37%` KV hit, `0` `GraphNotPermitted`); 6000 half: **`15/25 (60.00%)`**. **`+1`** vs upstream Stock TF `v3.5`, within `1` task of Sonnet 5.5 `xhigh` with ZERO proxy overhead, **`+8`** vs Haiku 5.5 (`27/51`). |
 
-> **\*Solvable denominator footnote (`39/49 = 79.59%`):** Excludes 2 upstream-unsolvable tasks (`teleport-7744f72c` and `flipt-c188284f`) whose stock `no-network` containers lack cached Go modules required to build/test.
+> **Denominator Integrity Footnote (Strict `/51` Raw Headline):** All SWE-bench Pro V2 `HARD-51` headlines report strictly on **`/51` raw** (`true official benchmark ceiling = 51/51`). An isolated `--network=none` gold-patch control audit confirmed that `flipt-c188284f` (`aws-sdk-go-v2/service/ecr@v1.27.4`) and `teleport-7744f72c` (`mdlayher/netlink@v1.6.0`) are **blind-compilation Go tasks** (their offline agent containers cannot compile/self-test uncached Go modules, whereas SWE-bench Pro V2's public verifier fetches them from `proxy.golang.org` at test time). We explicitly retire the earlier "upstream-unsolvable" label for those 2 tasks (for reference only, offline-compilable subset scores are `41/49 = 83.67%` for `v1.0.2` and `39/49 = 79.59%` for `v1.0.0`, never used as a headline).
 >
-> **Numerics Provenance Disclosure (`39/51` Exact Alignment → `v1.0.2` KL-Proven Upgrade):** The `39/51` `HARD-51` record ran with Config `A` (`--kv-cache fp8`, exact lossless attention weights & expert activations, all 6 precision/speed flags `0`). In `v1.0.2`, our 8-config KL matrix + 300-run 5-seed `pi20-bench` audit (§1C) promoted **`B_ring`** (`RING_KV_BF16=1`, rest `0` — `#1` KL `2.94e-4`, `16/16` P16, `+2.70 GiB` 262K margin, `97/100` `pi20` clean) as the RTX 5090 default and **`R` / `B_both`** (`FULL_KV_BF16=1`, `RING_KV_BF16=1`, rest `0` — `0.000e+00` KL across all 48 visits, `>55 GiB` headroom) as the RTX PRO 6000 / Colab G4 default. Opt-in `FAST_FP8` (`C_ring`: `RING_KV_BF16=1, ATTN_FP8=1, ATTN_FP8_TC=1, PREFILL_TC=1, FOUROVERSIX=0`) remains explicitly opt-in and auditable via [`benchmarks/verify_numerics_kl.py`](benchmarks/verify_numerics_kl.py).
+> **Numerics Provenance Disclosure (`v1.0.0` `39/51` Config `A` → `v1.0.2` `41/51` `B_ring`):** The `v1.0.0` `39/51` baseline ran on 1× RTX PRO 6000 (96 GB) with Config `A` (`--kv-cache fp8`, all 6 precision/speed flags `0`). In `v1.0.2`, our 8-config KL matrix + 300-run 5-seed `pi20-bench` audit (§1C) promoted **`B_ring`** (`RING_KV_BF16=1`, rest `0` — `#1` KL `2.94e-4`, `16/16` P16, `+2.70 GiB` 262K margin, `97/100` `pi20` clean) as the RTX 5090 default and **`R` / `B_both`** (`FULL_KV_BF16=1`, `RING_KV_BF16=1`, rest `0` — `0.000e+00` KL across all 48 visits, `>55 GiB` headroom) as the RTX PRO 6000 / Colab G4 default. Full fresh-sandbox HARD-51 verification of **`v1.0.2` `B_ring`** on a single consumer **RTX 5090 (32 GB)** reached **`41/51 (80.39% raw K=1)`** in **`5h 52m 00s`** (§4A below). Opt-in `FAST_FP8` (`C_ring`: `RING_KV_BF16=1, ATTN_FP8=1, ATTN_FP8_TC=1, PREFILL_TC=1, FOUROVERSIX=0`) remains explicitly opt-in and auditable via [`benchmarks/verify_numerics_kl.py`](benchmarks/verify_numerics_kl.py).
+
+### 4A. Verified `v1.0.2` (`B_ring`, 1× RTX 5090 32 GB) vs. `v1.0.0` (`96 GB PRO 6000`) Full HARD-51 Breakdown
+
+Exact published `v1.0.2` stack (`B_ring` + `dunno-proxy/1.0.2` `profile=5090`, `PROXY_MINIMAL_MODE=1`, `CONTEXT_COMPACT_TOKEN_LIMIT=210000` + `v1.0.2` `swebench/mini_local.yaml`, `host_mini_swe_try_finally.patch`, `run_swebench.sh`, `verify_regrade.py --strict-parity`) on **1× RTX 5090 (32 GB)** (`n=4` concurrency, `COMMAND_TIMEOUT=300`, `wall_time_limit_seconds=2940`, `--agent-timeout-multiplier=2.0`, `reasoning_effort=max`, `step_limit=0`, `prompt_cache_disk=OFF`, `0` fine-tuning / `0` LoRA / `0` benchmaxing; clean `COMMAND_TIMEOUT=60` Scale stock-parity run tracked separately):
+
+| Metric | **`v1.0.2` `B_ring` (1× RTX 5090 32 GB, `n=4`)** | `v1.0.0` Baseline (1× RTX PRO 6000 96 GB, `n=3`) | Delta |
+|---|---:|---:|---:|
+| **Raw HARD-51 (`K=1`, Fresh-Sandbox)** | **`41 / 51` (`80.39%`)** | `39 / 51` (`76.47%`) | **`+2` (`+3.92 pp`)** *(+5 / +9.80 pp vs Sonnet 5.5 `36/51`)* |
+| **95% Wilson CI (Raw)** | `[67.54%, 88.98%]` | `[63.24%, 86.00%]` | `5W / 3L`, exact two-sided McNemar `p=0.7266` |
+| **`shared == fresh` Strict Parity** | **`51 / 51` (`100%`, `--strict-parity` rc=0)** | `51 / 51` | **`100%` parity (`source=51, replay=51`)** |
+| **Infra Exceptions / Retries / Stray Containers** | **`0` / `0` / `0`** | `0` / wave-based / `0` | Clean single-pass |
+| **Main Wall Time (`51/51`)** | **`5h 10m 08s`** (`18,607.6s`) | `11h 21m 51s` (`40,910.7s`) | **`2.20×` faster** (`-22,303.1s`) |
+| **Fresh Regrade Wall Time (`51/51`)** | **`41m 52s`** (`2,511.9s`) | `2h 50m 11s` (`10,211.2s`) | **`-7,699.3s`** |
+| **Total End-to-End Wall Time** | **`5h 52m 00s`** (`21,119.5s`) | `14h 12m 02s` | **`2.42×` faster end-to-end** on 32 GB consumer GPU |
+| **Exit Status (`Submitted` / `TimeExceeded`)** | **`51` / `0`** | `44` / `7` | **`-7` timeouts (`100%` clean submissions)** |
+| **Agent Calls (Sum / Mean / Median)** | `4,969` / `97.43` / `88` | `5,227` / `102.49` / `94` | `-258` calls |
+| **Trial Duration (Mean / Median)** | `1,366.3s` / `1,169.3s` | `1,687.1s` / `1,411.1s` | **`-320.8s` mean** |
+| **Trajectory Tokens (Prompt / Cached / KV Hit)** | `495,382,293` / `481,992,515` / **`97.30%`** | `525,147,864` / `504,889,125` / `96.14%` | **`+1.16 pp` KV cache hit** |
+| **Completion / Reasoning Tokens** | `3,676,008` / `2,368,000` (`1,060` zero-think turns) | `3,698,111` / `2,436,309` | `-22,103` completion tok |
+| **Proxy Compactions (Compactions / Reuses)** | **`36`** / `520` | `90` / `445` | **`-60.0%` (`-54` compactions)** |
+| **`v1.0.2` Harness Telemetry (`51/51` tasks)** | **`51/51`** `X-Dunno-Attempt-Id`, **`5,021`** `seconds_left`, **`2,112`** `$PIPESTATUS[0]` (**`470` silent pipe fails unmasked**), `8` stall warnings (`2/51` tasks), **`0 B` SSD writes** | — | `0` hollow retries, `0` failovers, `0` direct fallbacks |
+
+- **Exact Per-Task Diff vs `v1.0.0` (`36` both pass, `7` both fail, `5W / 3L`):**
+  - **5 Cracked Tasks (`v1.0.0 FAIL` → `v1.0.2 PASS`):** `flipt-cd18e54a` (`237` calls, `27` unmasked pipe fails), `vuls-e1fab805` (`145` calls, `Submitted` vs `v1.0.0` `TimeExceeded`), `ansible-b748edea` (`71` calls), `ansible-de5858f4` (`80` calls), `navidrome-69e0a266` (`97` calls).
+  - **3 Losses (`v1.0.0 PASS` → `v1.0.2 FAIL`):** `ansible-d72025be` (`2/5` tests), `flipt-c1728053` (`0/2` tests), `openlibrary-b67138b3` (`50/64` tests).
+
+#### Per-Repository Breakdown (`41/51`, `5/11` Repositories at `100%`)
+
+| Repository | Total | `v1.0.2` `B_ring` (5090) | `v1.0.0` (6000) | Delta |
+|---|---:|---:|---:|---:|
+| `NodeBB/NodeBB` | `1` | **`1/1` (100.0%)** | `1/1` (100.0%) | `+0` |
+| `ansible/ansible` | `8` | **`6/8` (75.0%)** | `5/8` (62.5%) | **`+1`** |
+| `element-hq/element-web` | `4` | **`4/4` (100.0%)** | `4/4` (100.0%) | `+0` |
+| `flipt-io/flipt` | `7` | **`5/7` (71.4%)** | `5/7` (71.4%) | `+0` |
+| `future-architect/vuls` | `4` | **`4/4` (100.0%)** | `3/4` (75.0%) | **`+1`** |
+| `gravitational/teleport` | `6` | **`5/6` (83.3%)** | `5/6` (83.3%) | `+0` |
+| `internetarchive/openlibrary` | `8` | **`5/8` (62.5%)** | `6/8` (75.0%) | `-1` |
+| `navidrome/navidrome` | `3` | **`3/3` (100.0%)** | `2/3` (66.7%) | **`+1`** |
+| `protonmail/webclients` | `5` | **`4/5` (80.0%)** | `4/5` (80.0%) | `+0` |
+| `qutebrowser/qutebrowser` | `4` | **`3/4` (75.0%)** | `3/4` (75.0%) | `+0` |
+| `tutao/tutanota` | `1` | **`1/1` (100.0%)** | `1/1` (100.0%) | `+0` |
+| **Total (`HARD-51` Raw `K=1`)** | **`51`** | **`41/51` (`80.39%`)** | `39/51` (`76.47%`) | **`+2` (`+3.92 pp`)** |
 
 ---
 

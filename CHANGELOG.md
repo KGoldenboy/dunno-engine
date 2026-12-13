@@ -29,6 +29,14 @@ Strict bugfix, numerics-parity, and upstream-Metal-sync patch release (`VERSION=
   - **`seed` forwarding & SSE partial-JSON EOF `502` rejection:** Forwards caller `seed` deterministically and rejects truncated/partial-JSON SSE EOF streams with HTTP `502` instead of silently truncating replies.
   - **SWE-bench harness hardening (`swebench/`):** Immutable tail `seconds_left` + `$PIPESTATUS[0]` + stall breaker in `mini_local.yaml` / `host_mini_swe_try_finally.patch`, patched host enforcement in `run_swebench.sh`, and `--strict-parity` verification in `verify_regrade.py` (with full offline unit tests in `swebench/test_harness_hygiene.py`).
 
+### Verified Benchmark Addendum (2026-12-13)
+- **Full SWE-bench Pro V2 `HARD-51` (`K=1`, Fresh-Sandbox Strict Parity) on 1× RTX 5090 (32 GB) — `41 / 51 (80.39% raw K=1)`:**
+  - Verified exact published `v1.0.2` stack (`B_ring` + `dunno-proxy/1.0.2` + `v1.0.2` `swebench/` harness, single-weight `Inkling-2-Mini-Derisked`, `n=4`, `reasoning_effort=max`, `COMMAND_TIMEOUT=300` Track-2 default matching `v1.0.0`, `0` fine-tuning / `0` LoRA / `0` benchmaxing, `0 B` SSD writes; Scale stock `60s` clean run tracked separately).
+  - **Score & Stats:** **`41 / 51 (80.39% raw K=1)`** (`95%` Wilson CI `[67.54%, 88.98%]`; **`+5` tasks / `+9.80 pp`** above Cloud **Claude Sonnet 5.5 `xhigh`** `36/51 = 70.59%`, **`+2` tasks / `+3.92 pp`** above `v1.0.0` `39/51 = 76.47%` on 96 GB PRO 6000; `5W / 3L`, exact two-sided McNemar `p=0.7266`).
+  - **Verification & Efficiency:** **`51 / 51` (`100%`) `shared == fresh` strict parity** (`swebench/verify_regrade.py --strict-parity` exit `0`, `0` exceptions, `0` retries), **`51 / 51` `Submitted` (`0` `TimeExceeded`** vs `7` in `v1.0.0`), **`5h 52m 00s` total** (`5h 10m 08s` main + `41m 52s` fresh regrade — **`2.42×` faster** than `v1.0.0`'s `14h 12m 02s`), **`97.30%` KV cache hit ratio** (`+1.16 pp` vs `96.14%`), **`-60%` compactions** (`36` vs `90`), **`470` silent pipe failures unmasked** by `$PIPESTATUS[0]` across `51/51` tasks.
+  - **Per-Task Diff vs `v1.0.0`:** Cracked `5` new tasks (`flipt-cd18e54a`, `vuls-e1fab805`, `ansible-b748edea`, `ansible-de5858f4`, `navidrome-69e0a266`) with `3` losses (`ansible-d72025be`, `flipt-c1728053`, `openlibrary-b67138b3`).
+  - **Denominator Integrity Note:** Headlines report strictly on **`/51` raw** (retiring the earlier "upstream-unsolvable" label for the 2 blind-compilation Go tasks `flipt-c188284f` and `teleport-7744f72c`, whose modules are fetched by SWE-bench Pro V2's public verifier at grade time; official benchmark ceiling = `51/51`).
+
 ---
 
 ## [1.0.1] — 2026-12-11
@@ -74,7 +82,7 @@ First unified **DUNNO (`1.0.0`)** release (`VERSION=1.0.0`; see [`VERSIONING.md`
 - **Complete Upstream Attribution ([`CREDITS.md`](CREDITS.md) & [`NOTICE`](NOTICE)):**
   - Comprehensive Apache-2.0 / MIT / BSD attribution covering TensorFold (`ashhart` & `jschmied`), MiaAI-Lab (`0001`–`0050`), Thinking Machines Lab, Blackfrost AI, Inco AI, z-lab, Qwen Team, RadixArk, Scale AI, Laude Institute, Princeton `mini-swe-agent`, `xgrammar`/`dlpack`/`picojson`, `libjpeg-turbo`, `libwebp`, Zig, and verified research papers.
 - **Verified Benchmarks:**
-  - **SWE-bench Pro V2 `HARD-51` Record (`DUNNO Minimal max`):** **`39/51 (76.47%)`** (`39/49 = 79.59%` solvable excluding `teleport-7744f72c` and `flipt-c188284f` uncached Go modules in stock `no-network` containers; `14/15 = 93.3%` Stratified-15; `51/51` shared=fresh parity; `0` infra fails; `96.14%` KV hit; explicitly disclosing `command_timeout=300s` + `210K` stale-reasoning compaction vs. Claude Sonnet 5.5 stock `60s` `36/51`).
+  - **SWE-bench Pro V2 `HARD-51` Record (`DUNNO Minimal max`):** **`39/51 (76.47% raw K=1)`** (`14/15 = 93.3%` Stratified-15; `51/51` shared=fresh parity; `0` infra fails; `96.14%` KV hit; explicitly disclosing `command_timeout=300s` + `210K` stale-reasoning compaction vs. Claude Sonnet 5.5 stock `60s` `36/51`; includes the 2 blind-compilation Go tasks `teleport-7744f72c` and `flipt-c188284f`, official ceiling `51/51`).
   - **Apple Silicon M5 Max Metal 3-Way Evaluation (Serial Consensus Mode `PROXY_MINIMAL_MODE=0`, `0 B` SSD writes):** `Inkling-2-Mini-Derisked` **`70/72 (97.22%)`** General-72 (`46/48` + `24/24` unseen-24) & Mia `CORE6` `4/6` (`31/38 = 81.6%` total, **`4/5 = 31/32 = 96.9%`** agentic-5); `Qwen4-35B-A3B` Base **`71/72 (98.61%)`** & `CORE6` `2/6` (`33/38`); `Cyber-Frost-35B` **`68/72 (94.44%)`** & `CORE6` `2/6` (`29/38`).
 
 ### Changed & Removed
