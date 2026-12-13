@@ -13,7 +13,7 @@
  from pathlib import Path
  from typing import Any
  
-@@ -31,19 +37,193 @@
+@@ -31,7 +37,153 @@
  from harbor.models.agent.context import AgentContext
  
  _MARKER = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
@@ -167,6 +167,7 @@
  
  class HarborSandboxEnvironment:
      """mini-swe-agent ``Environment`` backed by a Harbor ``BaseEnvironment.exec``."""
+@@ -38,12 +190,40 @@
  
      def __init__(self, environment: BaseEnvironment, loop: asyncio.AbstractEventLoop,
 -                 *, cwd: str, env: dict[str, str], timeout: int):
