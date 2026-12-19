@@ -1,10 +1,17 @@
 DUNNO — Deep Unified Neural Network Optimizer
 Copyright 2026 DUNNO contributors (Mladen Lotar and contributors)
 
-DUNNO's original CUDA SM120 engine patches (0054-0085, excluding 0064), Apple Silicon
-Metal extensions (0001-0004), OpenAI-compatible DUNNO Proxy, Docker/Compose & Metal launch recipes,
-Colab scripts, benchmark harnesses, and documentation are licensed under the Apache
-License, Version 2.0 (see LICENSE).
+DUNNO's prior original contributions (including CUDA SM120 engine patches 0054-0085
+excluding 0064, Apple Silicon Metal extensions 0001-0004, OpenAI-compatible DUNNO Proxy,
+Docker/Compose & Metal launch recipes, Colab scripts, benchmark harnesses, and documentation
+committed prior to December 19, 2026) and all upstream Apache-2.0 components remain licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+New original contributions authored by Mladen Lotar from December 19, 2026 onward, and any
+files marked with SPDX-License-Identifier: LicenseRef-MITNC-1.0, are licensed under the
+MIT + NO CLAUDE License (MITNC-1.0; see LICENSE-MITNC and https://github.com/the-shop/mitnc),
+which excludes Anthropic, PBC and its Affiliates while preserving MIT-style permissions for
+all other users. Prior Apache-2.0 commits and third-party upstream notices are unaffected.
 
 DUNNO is a derivative work forked from TensorFold and built atop MiaAI-Lab's
 Inkling-2-Mini recipe. All upstream projects, libraries, and third-party components
@@ -132,7 +139,7 @@ retain their original copyright notices and licenses:
 
 6. External Model Weights & Speculative Drafters (NOT Included or Redistributed)
    Model checkpoints and drafters are obtained separately by the user and mounted read-only
-   at runtime. DUNNO's Apache-2.0 license applies solely to DUNNO's software and does not
+   at runtime. DUNNO's licenses (Apache-2.0 and MITNC-1.0) apply solely to DUNNO's software and do not
    modify upstream model licenses or acceptable use policies:
    - thinkingmachines/Inkling-2-Mini (Thinking Machines Lab): Apache License, Version 2.0,
      subject to Thinking Machines' Model Acceptable Use Policy
